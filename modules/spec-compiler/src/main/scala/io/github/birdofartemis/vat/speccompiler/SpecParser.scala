@@ -15,12 +15,13 @@ import org.snakeyaml.engine.v2.schema.FailsafeSchema
 object SpecParser:
 
   val HolderTypes: Map[String, String] = Map(
-    "person"      -> "Person",
-    "sole_trader" -> "SoleTrader",
-    "company"     -> "Company",
-    "public_body" -> "PublicBody",
-    "other"       -> "Other",
-    "unknown"     -> "Unknown"
+    "person"       -> "Person",
+    "sole_trader"  -> "SoleTrader",
+    "company"      -> "Company",
+    "public_body"  -> "PublicBody",
+    "legal_entity" -> "LegalEntity",
+    "other"        -> "Other",
+    "unknown"      -> "Unknown"
   )
 
   /** @return

@@ -17,14 +17,18 @@ class PortugalSuite extends munit.FunSuite:
     officialExample -> Person,
     "123456789"     -> Person,
     "199999996"     -> Person,
-    "399999990"     -> Person,  // the calculation gives 10, which becomes 0
+    "399999990"     -> Person,      // the calculation gives 10, which becomes 0
     "499999991"     -> Person,
-    "459999990"     -> Person,  // the calculation gives 11, which becomes 0
+    "459999990"     -> Person,      // the calculation gives 11, which becomes 0
     "799999997"     -> Other,
-    "503539473"     -> Unknown, // municipality of Albufeira
-    "600072525"     -> Unknown, // Polícia Judiciária
-    "899999999"     -> Unknown,
-    "999999990"     -> Unknown
+    "503539473"     -> LegalEntity, // municipality of Albufeira
+    "600072525"     -> PublicBody,  // Polícia Judiciária
+    "899999999"     -> SoleTrader,
+    "909999996"     -> Other,
+    "919999999"     -> Other,
+    "989999998"     -> Other,
+    "999999990"     -> Other,
+    "929999991"     -> Unknown
   ).foreach: (number, holderType) =>
     test(s"$number is valid, and its holder is $holderType"):
       assertEquals(
@@ -64,13 +68,13 @@ class PortugalSuite extends munit.FunSuite:
       Left(UnexpectedCharacter(9))
     )
 
-  test("companies can't be generated, because the number doesn't show them"):
+  test("companies can't be told apart from other legal entities"):
     assertEquals(
       VatNumbers.generate(PT, Company),
       Left(
         GenerationError.UnsupportedHolderType(
           Company,
-          Set(Person, Other, Unknown)
+          Set(Person, SoleTrader, LegalEntity, PublicBody, Other, Unknown)
         )
       )
     )

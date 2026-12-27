@@ -14,7 +14,7 @@ comes next.
 
 | Country | Check digit | Holder types |
 | --- | --- | --- |
-| [Portugal](docs/countries/PT.md) | Yes | Person, other |
+| [Portugal](docs/countries/PT.md) | Yes | Person, sole trader, legal entity, public body, other |
 
 When a number doesn't show who holds it, or no official source explains it, the
 holder type is `Unknown`.
@@ -39,9 +39,9 @@ import io.github.birdofartemis.vat.core.*
 VatNumbers.validate("PT 299 999 998")                 // country from the prefix
 VatNumbers.validate(CountryCode("PT"), "299999998")   // country given
 
-VatNumbers.generate(CountryCode("PT"))                         // random
-VatNumbers.generate(CountryCode("PT"), HolderType.Person)      // for a person
-VatNumbers.generate(CountryCode("PT"), HolderType.Person, 42)  // repeatable
+VatNumbers.generate(CountryCode("PT"))                              // random
+VatNumbers.generate(CountryCode("PT"), HolderType.LegalEntity)      // for a company or association
+VatNumbers.generate(CountryCode("PT"), HolderType.LegalEntity, 42)  // repeatable
 ```
 
 `validate` returns either the reason why the number is wrong, or a `VatNumber`
