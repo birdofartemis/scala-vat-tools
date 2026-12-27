@@ -40,6 +40,12 @@ sbt "scalafmtAll; scalafmtSbt"             # fix formatting
 The `core` library works on Java 17 or later, in Scala 3.9 or later projects.
 Scala 2.13 projects can't use it.
 
+## Contributing
+
+Changes go through a pull request, and the checks must pass before it can be
+merged. Name branches `type/short-description`, for example
+`feature/portuguese-vat` or `refactor/checksum`.
+
 ## License
 
 [Apache License 2.0](LICENSE)
