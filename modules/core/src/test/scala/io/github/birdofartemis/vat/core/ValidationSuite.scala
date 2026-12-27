@@ -103,6 +103,14 @@ class ValidationSuite extends munit.FunSuite:
     assertEquals(vatNumbers.validate("12343"), Left(MissingCountry))
     assertEquals(vatNumbers.validate(""), Left(MissingCountry))
 
+  test("countryOf reads the prefix, even when the number is wrong"):
+    assertEquals(vatNumbers.countryOf("xp 1"), Right(XB))
+    assertEquals(
+      vatNumbers.countryOf("ZZ1"),
+      Left(UnsupportedCountry(CountryCode("ZZ")))
+    )
+    assertEquals(vatNumbers.countryOf("12343"), Left(MissingCountry))
+
   test("countries lists the rules, including the official sources"):
     assertEquals(
       vatNumbers.countries.map(_.country.value),

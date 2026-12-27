@@ -1,0 +1,286 @@
+openapi: 3.1.0
+info:
+  title: scala-vat-tools
+  version: '1'
+  description: Validates and generates VAT numbers.
+paths:
+  /v1/validate/{number}:
+    get:
+      summary: Validate a VAT number
+      description: Spaces, dots, dashes and lower case are accepted. An invalid number
+        is a normal answer, with the reason. A valid number follows the country's
+        rules, but may not have been issued to anyone.
+      operationId: validate
+      parameters:
+      - name: number
+        in: path
+        required: true
+        schema:
+          type: string
+        example: PT299999998
+      - name: country
+        in: query
+        description: ISO 3166 code. Needed when the number has no country prefix
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidateResponse'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /v1/generate:
+    post:
+      summary: Generate valid VAT numbers for tests
+      description: The numbers are all different. They are random, so one could match
+        the number of a real person or company.
+      operationId: generate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateRequest'
+        required: true
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenerateResponse'
+        '400':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /v1/countries:
+    get:
+      summary: List the supported countries and their official sources
+      operationId: countries
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountriesResponse'
+  /health:
+    get:
+      summary: Check that the service is running
+      operationId: health
+      responses:
+        '200':
+          description: ''
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+components:
+  schemas:
+    ApiError:
+      title: ApiError
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+    Confidence:
+      title: Confidence
+      type: string
+      enum:
+      - checksum
+      - format
+    CountriesResponse:
+      title: CountriesResponse
+      type: object
+      required:
+      - countries
+      properties:
+        countries:
+          type: array
+          items:
+            $ref: '#/components/schemas/Country'
+    Country:
+      title: Country
+      type: object
+      required:
+      - country
+      - name
+      - prefix
+      - confidence
+      - holderTypes
+      - sources
+      properties:
+        country:
+          type: string
+        name:
+          type: string
+        prefix:
+          type: string
+        confidence:
+          $ref: '#/components/schemas/Confidence'
+        holderTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/HolderType'
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+    ErrorCode:
+      title: ErrorCode
+      type: string
+      enum:
+      - invalid_request
+      - missing_country
+      - unsupported_country
+      - unsupported_holder_type
+      - not_found
+      - method_not_allowed
+      - internal_error
+    GenerateRequest:
+      title: GenerateRequest
+      type: object
+      required:
+      - country
+      properties:
+        country:
+          description: ISO 3166 code
+          examples:
+          - PT
+          type: string
+        holderType:
+          $ref: '#/components/schemas/HolderType'
+          description: Any type that the country has, by default
+        count:
+          description: How many numbers, 1 by default. The largest value is 1000,
+            unless the service sets another one
+          type: integer
+          format: int32
+        seed:
+          description: The same seed always gives the same numbers. It must be between
+            0 and 9007199254740991, and is random by default
+          type: integer
+          format: int64
+    GenerateResponse:
+      title: GenerateResponse
+      type: object
+      required:
+      - seed
+      - numbers
+      properties:
+        seed:
+          description: The seed that was used, to get the same numbers again
+          type: integer
+          format: int64
+        numbers:
+          type: array
+          items:
+            $ref: '#/components/schemas/GeneratedNumber'
+    GeneratedNumber:
+      title: GeneratedNumber
+      type: object
+      required:
+      - country
+      - holderType
+      - confidence
+      - compact
+      - formatted
+      properties:
+        country:
+          type: string
+        holderType:
+          $ref: '#/components/schemas/HolderType'
+        confidence:
+          $ref: '#/components/schemas/Confidence'
+        compact:
+          type: string
+        formatted:
+          type: string
+    Health:
+      title: Health
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+    HolderType:
+      title: HolderType
+      type: string
+      enum:
+      - person
+      - sole_trader
+      - company
+      - public_body
+      - legal_entity
+      - other
+      - unknown
+    InvalidCode:
+      title: InvalidCode
+      type: string
+      enum:
+      - wrong_length
+      - unexpected_character
+      - unexpected_start
+      - wrong_check_digit
+    InvalidReason:
+      title: InvalidReason
+      description: Only when the number is invalid
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          $ref: '#/components/schemas/InvalidCode'
+        message:
+          type: string
+    Source:
+      title: Source
+      type: object
+      required:
+      - title
+      - url
+      - read
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+        read:
+          type: string
+    ValidateResponse:
+      title: ValidateResponse
+      type: object
+      required:
+      - valid
+      - country
+      properties:
+        valid:
+          type: boolean
+        country:
+          type: string
+        holderType:
+          $ref: '#/components/schemas/HolderType'
+        confidence:
+          $ref: '#/components/schemas/Confidence'
+        compact:
+          type: string
+        formatted:
+          type: string
+        reason:
+          $ref: '#/components/schemas/InvalidReason'

@@ -55,7 +55,16 @@ lazy val core = (project in file("modules/core"))
 // HTTP API on top of core. Runs only in our own Docker image.
 lazy val server = (project in file("modules/server"))
   .dependsOn(core)
+  .enablePlugins(JavaAppPackaging)
   .settings(
     name           := "vat-server",
-    publish / skip := true
+    publish / skip := true,
+    libraryDependencies ++= Seq(
+      "com.softwaremill.sttp.tapir"   %% "tapir-netty-server-sync" % "1.14.5",
+      "com.softwaremill.sttp.tapir"   %% "tapir-jsoniter-scala"    % "1.14.5",
+      "com.softwaremill.sttp.tapir"   %% "tapir-openapi-docs"      % "1.14.5",
+      "com.softwaremill.sttp.apispec" %% "openapi-circe-yaml"      % "0.12.1",
+      "com.github.plokhotnyuk.jsoniter-scala" %% "jsoniter-scala-macros" % "2.45.0",
+      "org.slf4j" % "slf4j-simple" % "2.0.20" % Runtime
+    )
   )

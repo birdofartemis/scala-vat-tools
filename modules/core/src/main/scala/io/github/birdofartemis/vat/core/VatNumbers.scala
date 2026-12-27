@@ -24,10 +24,13 @@ sealed class VatNumbers private[core] (specs: List[Spec]):
     * dashes and lower case are accepted.
     */
   def validate(number: String): Either[ValidationError, VatNumber] =
-    val clean  = Validator.normalise(number)
-    val prefix = clean.take(2)
+    countryOf(number).flatMap(validate(_, number))
+
+  /** The country in the prefix of a number, which may still be invalid. */
+  def countryOf(number: String): Either[ValidationError, CountryCode] =
+    val prefix = Validator.normalise(number).take(2)
     byPrefix.get(prefix) match
-      case Some(spec) => Validator.validate(spec, clean.drop(prefix.length))
+      case Some(spec) => Right(spec.country)
       case None if prefix.length == 2 && prefix.forall(Validator.isLetter) =>
         Left(ValidationError.UnsupportedCountry(CountryCode(prefix)))
       case None => Left(ValidationError.MissingCountry)

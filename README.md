@@ -28,10 +28,11 @@ holder type is `Unknown`.
 | `modules/core/` | Validation and generation, with no runtime dependencies |
 | `modules/spec-compiler/` | Turns the YAML files into Scala code during the build |
 | `modules/server/` | HTTP API on top of `core` |
+| `openapi.yaml` | Description of the HTTP API, generated from its code |
 
 Code lives in the package `io.github.birdofartemis.vat`.
 
-## Usage
+## Use it from Scala
 
 ```scala
 import io.github.birdofartemis.vat.core.*
@@ -56,6 +57,59 @@ anyone.
 
 **Generated numbers are for tests.** They are random, so one could match the
 number of a real person or company.
+
+## Use it over HTTP
+
+The API gives the same features to any language. It runs inside your own
+infrastructure and calls nobody else. There is no published image yet, so build
+it from the source code:
+
+```shell
+sbt server/stage
+docker build --tag vat-server .
+docker run --rm --publish 8080:8080 vat-server
+```
+
+| Request | Purpose |
+| --- | --- |
+| `GET /v1/validate/{number}` | Validate a number, with `?country=PT` if it has no prefix |
+| `POST /v1/generate` | Generate numbers for tests |
+| `GET /v1/countries` | Supported countries, with their holder types and sources |
+| `GET /health` | Tells Docker or Kubernetes that the service is running |
+| `GET /openapi.yaml` | [API description](openapi.yaml) |
+
+```shell
+$ curl localhost:8080/v1/validate/PT299999998
+{"valid":true,"country":"PT","holderType":"person","confidence":"checksum","compact":"299999998","formatted":"PT299999998"}
+
+$ curl localhost:8080/v1/validate/299999999?country=PT
+{"valid":false,"country":"PT","reason":{"code":"wrong_check_digit","message":"The check digit is wrong"}}
+
+$ curl localhost:8080/v1/generate --json '{"country": "PT", "holderType": "legal_entity", "count": 2, "seed": 42}'
+{"seed":42,"numbers":[{"country":"PT","holderType":"legal_entity","confidence":"checksum","compact":"518402584","formatted":"PT518402584"},{"country":"PT","holderType":"legal_entity","confidence":"checksum","compact":"536437530","formatted":"PT536437530"}]}
+```
+
+An invalid number is a normal answer with status 200. A 4xx status means that
+the request itself is wrong, for example because the country isn't supported. In
+`generate`, only `country` is required, and the same `seed` always gives the
+same numbers.
+
+| Environment variable | Default | Meaning |
+| --- | --- | --- |
+| `VAT_PORT` | 8080 | Port to listen on |
+| `VAT_MAX_COUNT` | 1000 | Most numbers that one request can generate, up to 100000 |
+
+The service doesn't log requests, because the VAT number of a person is personal
+data. The number is part of the address of `validate`, so check what any proxy
+in front of the service logs.
+
+The API has no authentication. Don't expose it to the internet.
+
+After changing an endpoint, update `openapi.yaml`. A test fails if you forget:
+
+```shell
+sbt "server/Test/runMain io.github.birdofartemis.vat.server.writeOpenApi"
+```
 
 ## Build and test
 
