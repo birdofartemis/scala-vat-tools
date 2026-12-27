@@ -1,5 +1,7 @@
 # scala-vat-tools
 
+[![CI](https://github.com/birdofartemis/scala-vat-tools/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/birdofartemis/scala-vat-tools/actions/workflows/ci.yml)
+
 A lightweight Scala library and toolkit to validate VAT numbers and to generate
 valid ones for tests. The goal is to support every country, one at a time, and
 to offer the same features to other languages through a Docker image and SDKs.
@@ -37,6 +39,12 @@ sbt "scalafmtAll; scalafmtSbt"             # fix formatting
 
 The `core` library works on Java 17 or later, in Scala 3.9 or later projects.
 Scala 2.13 projects can't use it.
+
+## Contributing
+
+Changes go through a pull request, and the checks must pass before it can be
+merged. Name branches `type/short-description`, for example
+`feature/portuguese-vat` or `refactor/checksum`.
 
 ## License
 

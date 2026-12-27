@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: sbt
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      sbt:
+        patterns: ["*"]
+    ignore:
+      # Stay on the Scala 3.9 LTS line, so that more projects can use core
+      - dependency-name: "org.scala-lang:*"
+        versions: [">=3.10.0"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
