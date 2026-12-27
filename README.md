@@ -6,7 +6,8 @@ A lightweight Scala library and toolkit to validate VAT numbers and to generate
 valid ones for tests. The goal is to support every country, one at a time, and
 to offer the same features to other languages through a Docker image and SDKs.
 
-**Status:** early development, not released yet. See the
+**Status:** early development. Before version 1.0, a new version may change how
+things work. See the
 [open issues](https://github.com/birdofartemis/scala-vat-tools/issues) for what
 comes next.
 
@@ -33,6 +34,10 @@ holder type is `Unknown`.
 Code lives in the package `io.github.birdofartemis.vat`.
 
 ## Use it from Scala
+
+The library is not on Maven Central yet. Download the jar from the
+[latest release](https://github.com/birdofartemis/scala-vat-tools/releases/latest)
+and put it in the `lib/` folder of your sbt project.
 
 ```scala
 import io.github.birdofartemis.vat.core.*
@@ -61,14 +66,17 @@ number of a real person or company.
 ## Use it over HTTP
 
 The API gives the same features to any language. It runs inside your own
-infrastructure and calls nobody else. There is no published image yet, so build
-it from the source code:
+infrastructure and calls nobody else. The image is on
+[Docker Hub](https://hub.docker.com/r/marcomedeiros/scala-vat-tools), for amd64
+and arm64:
 
 ```shell
-sbt server/stage
-docker build --tag vat-server .
-docker run --rm --publish 8080:8080 vat-server
+docker run --rm --publish 8080:8080 marcomedeiros/scala-vat-tools
 ```
+
+This runs the latest version. In production, choose an exact one from the
+[releases](https://github.com/birdofartemis/scala-vat-tools/releases), such as
+`marcomedeiros/scala-vat-tools:0.1.0`.
 
 | Request | Purpose |
 | --- | --- |
@@ -123,6 +131,14 @@ sbt test          # only runs tests affected by your changes
 sbt testFull      # runs every test
 sbt "scalafmtCheckAll; scalafmtSbtCheck"   # check formatting
 sbt "scalafmtAll; scalafmtSbt"             # fix formatting
+```
+
+To build the Docker image and check it:
+
+```shell
+sbt server/stage
+docker build --tag vat-server .
+scripts/check_image.sh vat-server
 ```
 
 ## Compatibility
