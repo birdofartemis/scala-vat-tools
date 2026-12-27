@@ -1,11 +1,10 @@
 # Needs `sbt server/stage` first. It puts the jars in target/.
 FROM eclipse-temurin:25-jre-alpine
 
-RUN adduser -S -D -H -u 10001 vat
-
 COPY target/out/jvm/scala-*/vat-server/universal/stage/lib/ /app/lib/
 
-# A number, so that Kubernetes can check that it is not root
+# Not root. There is no RUN here, so that one machine can build the image for
+# every processor type.
 USER 10001
 EXPOSE 8080
 
