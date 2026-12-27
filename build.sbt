@@ -1,6 +1,7 @@
 // These apply to every module.
 organization := "io.github.birdofartemis"
-version      := "0.1.0-SNAPSHOT"
+// The release workflow sets VERSION from the git tag.
+version      := sys.env.getOrElse("VERSION", "0.0.0-SNAPSHOT")
 scalaVersion := "3.9.0"
 scalacOptions ++= Seq(
   "-deprecation",

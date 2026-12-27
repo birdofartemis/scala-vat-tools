@@ -134,7 +134,8 @@ Scala 2.13 projects can't use it.
 
 Changes go through a pull request, and the checks must pass before it can be
 merged. Name branches `type/short-description`, for example
-`feature/portuguese-vat` or `refactor/checksum`.
+`feature/portuguese-vat` or `refactor/checksum`. [RELEASING.md](RELEASING.md)
+explains how to publish a new version.
 
 ## License
 

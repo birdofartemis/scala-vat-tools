@@ -1,0 +1,137 @@
+name: Release
+
+# RELEASING.md explains how to use this
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+# One release at a time, and never stop one halfway
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Check tag and settings
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      image: ${{ steps.version.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Read the version from the tag
+        id: version
+        env:
+          USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::The tag must look like v1.2.3 or v1.2.3-rc.1"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Only commits on main can be released"
+            exit 1
+          fi
+          if [ -z "$USERNAME" ] || [ -z "$TOKEN" ]; then
+            echo "::error::Set DOCKERHUB_USERNAME and DOCKERHUB_TOKEN, as explained in RELEASING.md"
+            exit 1
+          fi
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "image=$USERNAME/scala-vat-tools" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Checks
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+
+  publish-image:
+    name: Publish Docker image
+    needs: [prepare, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      IMAGE: ${{ needs.prepare.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - name: Build the jars
+        run: sbt server/stage
+      - name: Log in to Docker Hub
+        env:
+          USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: echo "$TOKEN" | docker login --username "$USERNAME" --password-stdin
+      - name: Build and publish the image
+        run: scripts/publish_image.sh "$IMAGE" "$VERSION"
+
+  check-image:
+    name: Check published image (${{ matrix.processor }})
+    needs: [prepare, publish-image]
+    strategy:
+      matrix:
+        include:
+          - processor: amd64
+            runner: ubuntu-latest
+          - processor: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start it and call every endpoint
+        run: scripts/check_image.sh "${{ needs.prepare.outputs.image }}:${{ needs.prepare.outputs.version }}"
+
+  release:
+    name: Create GitHub release
+    needs: [prepare, check-image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      IMAGE: ${{ needs.prepare.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - name: Build the library
+        run: sbt "core/package; core/packageSrc"
+      # Only now, so that latest always works
+      - name: Move the latest tags
+        if: ${{ !contains(needs.prepare.outputs.version, '-') }}
+        env:
+          USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
+          TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login --username "$USERNAME" --password-stdin
+          docker buildx imagetools create \
+            --tag "$IMAGE:${VERSION%.*}" --tag "$IMAGE:latest" "$IMAGE:$VERSION"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          scripts/release_notes.sh "$IMAGE" "$VERSION" > notes.md
+          options=()
+          if [[ "$VERSION" == *-* ]]; then options+=(--prerelease); fi
+          gh release create "v$VERSION" --verify-tag --title "$VERSION" \
+            --notes-file notes.md --generate-notes "${options[@]}" \
+            target/out/jvm/scala-*/vat-core/vat-core_3-"$VERSION".jar \
+            target/out/jvm/scala-*/vat-core/vat-core_3-"$VERSION"-sources.jar
