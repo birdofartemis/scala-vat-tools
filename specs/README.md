@@ -49,8 +49,15 @@ and `invalid` means that such numbers don't exist.
 
 ## Holders
 
-The types are `person`, `sole_trader`, `company`, `public_body`, `other` and
-`unknown`.
+| Type | Use it for |
+| --- | --- |
+| `person` | Individuals |
+| `sole_trader` | Individuals registered as a business |
+| `company` | Companies only |
+| `public_body` | Public administration |
+| `legal_entity` | Organisations in general, when the number doesn't tell companies from associations or public bodies |
+| `other` | Anything else that the source describes |
+| `unknown` | Valid numbers that no official source explains |
 
 - When a file has `holders`, a number that matches none of them is invalid. Use
   `unknown` for starts that are valid but that no official source explains.

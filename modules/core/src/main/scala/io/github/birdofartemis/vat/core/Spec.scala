@@ -66,7 +66,15 @@ final case class HolderRule(startsWith: String, holderType: HolderType)
 
 /** Who a VAT number belongs to. */
 enum HolderType:
-  case Person, SoleTrader, Company, PublicBody, Other
+  case Person, SoleTrader, Company, PublicBody
+
+  /** A company, association, public body or other organisation, when the number
+    * doesn't tell them apart.
+    */
+  case LegalEntity
+
+  /** The number identifies the holder as something else. */
+  case Other
 
   /** The number doesn't say, or no official source explains it. */
   case Unknown

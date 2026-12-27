@@ -1,0 +1,38 @@
+# The official text behind each rule is in docs/countries/PT.md
+country: PT
+name: Número de Identificação Fiscal (NIF)
+format:
+  - digits: 8
+  - check: weighted-mod-11
+    weights: [9, 8, 7, 6, 5, 4, 3, 2]
+    ten: 0
+holders:
+  - type: person
+    startsWith: [1, 2, 3, 4]
+  - type: legal_entity
+    startsWith: [5]
+  - type: public_body
+    startsWith: [6]
+  - type: sole_trader
+    startsWith: [8]
+  - type: other
+    startsWith: [7, 90, 91, 98, 99]
+  # The law allows 9, but the sources only explain the four ranges above
+  - type: unknown
+    startsWith: [9]
+sources:
+  - title: Decreto-Lei n.º 14/2013, de 28 de janeiro (consolidated)
+    url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2013-108043706
+    read: 2026-12-27
+  - title: Decreto-Lei n.º 129/98, de 13 de maio (consolidated)
+    url: https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/1998-34526475
+    read: 2026-12-27
+  - title: European Commission, TIN Algorithms (Public), version 7.00, section 2.22
+    url: https://taxation-customs.ec.europa.eu/document/download/d416448b-e055-472d-b0e0-4ffc07a7a407_en
+    read: 2026-12-27
+  - title: Autoridade Tributária e Aduaneira, Manual de Operações - Início de Atividade, September 2012, page 7
+    url: https://www.apeca.pt/docs/apeca-documentos/manual_oper_IA_2012.pdf
+    read: 2026-12-27
+  - title: Banco de Portugal, Manual de Procedimentos da Central de Responsabilidades de Crédito, June 2014, page 7
+    url: https://bplim.bportugal.pt/sites/default/files/manualdeprocedimentosdacrc.pdf
+    read: 2026-12-27
