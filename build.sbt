@@ -5,7 +5,8 @@ scalaVersion := "3.9.0"
 scalacOptions ++= Seq(
   "-deprecation",
   "-feature",
-  "-unchecked"
+  "-unchecked",
+  "-Werror"
 )
 libraryDependencies += "org.scalameta" %% "munit" % "1.3.7" % Test
 

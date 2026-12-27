@@ -1,5 +1,7 @@
 # scala-vat-tools
 
+[![CI](https://github.com/birdofartemis/scala-vat-tools/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/birdofartemis/scala-vat-tools/actions/workflows/ci.yml)
+
 A lightweight Scala library and toolkit to validate VAT numbers and to generate
 valid ones for tests. The goal is to support every country, one at a time, and
 to offer the same features to other languages through a Docker image and SDKs.
