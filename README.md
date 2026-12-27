@@ -6,9 +6,18 @@ A lightweight Scala library and toolkit to validate VAT numbers and to generate
 valid ones for tests. The goal is to support every country, one at a time, and
 to offer the same features to other languages through a Docker image and SDKs.
 
-**Status:** early development. No country is supported yet. See the
+**Status:** early development, not released yet. See the
 [open issues](https://github.com/birdofartemis/scala-vat-tools/issues) for what
 comes next.
+
+## Supported countries
+
+| Country | Check digit | Holder types |
+| --- | --- | --- |
+| [Portugal](docs/countries/PT.md) | Yes | Person, other |
+
+When a number doesn't show who holds it, or no official source explains it, the
+holder type is `Unknown`.
 
 ## Project layout
 
@@ -24,17 +33,15 @@ Code lives in the package `io.github.birdofartemis.vat`.
 
 ## Usage
 
-`PT` is an example here, because no country is supported yet.
-
 ```scala
 import io.github.birdofartemis.vat.core.*
 
-VatNumbers.validate("PT 123 456 789")                 // country from the prefix
-VatNumbers.validate(CountryCode("PT"), "123456789")   // country given
+VatNumbers.validate("PT 299 999 998")                 // country from the prefix
+VatNumbers.validate(CountryCode("PT"), "299999998")   // country given
 
-VatNumbers.generate(CountryCode("PT"))                          // random
-VatNumbers.generate(CountryCode("PT"), HolderType.Company)      // for a company
-VatNumbers.generate(CountryCode("PT"), HolderType.Company, 42)  // repeatable
+VatNumbers.generate(CountryCode("PT"))                         // random
+VatNumbers.generate(CountryCode("PT"), HolderType.Person)      // for a person
+VatNumbers.generate(CountryCode("PT"), HolderType.Person, 42)  // repeatable
 ```
 
 `validate` returns either the reason why the number is wrong, or a `VatNumber`
