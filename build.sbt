@@ -11,10 +11,19 @@ scalacOptions ++= Seq(
 libraryDependencies += "org.scalameta" %% "munit" % "1.3.7" % Test
 
 lazy val root = (project in file("."))
-  .aggregate(core, server)
+  .aggregate(specCompiler, core, server)
   .settings(
     name           := "scala-vat-tools",
     publish / skip := true
+  )
+
+// Turns the country YAML files into Scala code. Only used by this build.
+lazy val specCompiler = (project in file("modules/spec-compiler"))
+  .settings(
+    name           := "vat-spec-compiler",
+    publish / skip := true,
+    // Keep the version equal to the one in project/build.sbt
+    libraryDependencies += "org.snakeyaml" % "snakeyaml-engine" % "3.2"
   )
 
 // Validation and generation. Must not have runtime dependencies.
@@ -22,7 +31,25 @@ lazy val core = (project in file("modules/core"))
   .settings(
     name := "vat-core",
     // Built with JDK 25, but usable by projects running on Java 17 or later.
-    scalacOptions ++= Seq("-java-output-version", "17")
+    scalacOptions ++= Seq("-java-output-version", "17"),
+    Compile / sourceGenerators += Def.task {
+      Def.uncached(
+        SpecGenerator.generate(
+          (LocalRootProject / baseDirectory).value / "specs",
+          (Compile / sourceManaged).value,
+          "Specs"
+        )
+      )
+    }.taskValue,
+    Test / sourceGenerators += Def.task {
+      Def.uncached(
+        SpecGenerator.generate(
+          baseDirectory.value / "src" / "test" / "specs",
+          (Test / sourceManaged).value,
+          "TestSpecs"
+        )
+      )
+    }.taskValue
   )
 
 // HTTP API on top of core. Runs only in our own Docker image.

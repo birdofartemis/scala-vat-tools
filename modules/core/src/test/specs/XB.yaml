@@ -1,0 +1,20 @@
+# Made-up country: a check digit, holder types and a prefix of its own.
+country: XB
+prefix: XP
+name: Test number with check digit
+format:
+  - digits: 4
+  - check: weighted-mod-11
+    weights: [5, 4, 3, 2]
+    ten: invalid
+holders:
+  - type: person
+    startsWith: [1, 2]
+  - type: company
+    startsWith: [5, 27]
+  - type: unknown
+    startsWith: ["09"]
+sources:
+  - title: Made up for tests
+    url: https://example.com/xb
+    read: 2026-12-27

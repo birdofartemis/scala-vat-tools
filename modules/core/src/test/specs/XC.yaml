@@ -1,0 +1,12 @@
+# Made-up country: like XB, but a check digit of 10 becomes 0.
+country: XC
+name: Test number where ten becomes zero
+format:
+  - digits: 4
+  - check: weighted-mod-11
+    weights: [5, 4, 3, 2]
+    ten: 0
+sources:
+  - title: Made up for tests
+    url: https://example.com/xc
+    read: 2026-12-27
