@@ -21,14 +21,22 @@ Code lives in the package `io.github.birdofartemis.vat`.
 
 ## Build and test
 
-You need a JDK and [sbt](https://www.scala-sbt.org/download/).
+You need JDK 25 and [sbt](https://www.scala-sbt.org/download/). The project uses
+Scala 3.9 LTS and sbt 2, and the sbt launcher downloads the right versions of
+both.
 
 ```shell
 sbt compile
-sbt test
-sbt scalafmtCheckAll scalafmtSbtCheck   # check formatting
-sbt scalafmtAll scalafmtSbt             # fix formatting
+sbt test          # only runs tests affected by your changes
+sbt testFull      # runs every test
+sbt "scalafmtCheckAll; scalafmtSbtCheck"   # check formatting
+sbt "scalafmtAll; scalafmtSbt"             # fix formatting
 ```
+
+## Compatibility
+
+The `core` library works on Java 17 or later, in Scala 3.9 or later projects.
+Scala 2.13 projects can't use it.
 
 ## License
 
