@@ -1,7 +1,7 @@
 package io.github.birdofartemis.vat.core
 
-/** Proves that the test setup works. Replace it with real tests in #7. */
-class BuildSuite extends munit.FunSuite:
+/** Fails if `core` stops being usable on Java 17. */
+class JavaVersionSuite extends munit.FunSuite:
 
   test("tests are compiled for Java 17"):
     val path  = s"/${getClass.getName.replace('.', '/')}.class"

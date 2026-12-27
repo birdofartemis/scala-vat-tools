@@ -17,9 +17,38 @@ comes next.
 | `specs/` | One YAML file per country with its VAT number rules |
 | `docs/countries/` | The official documentation behind each country's rules |
 | `modules/core/` | Validation and generation, with no runtime dependencies |
+| `modules/spec-compiler/` | Turns the YAML files into Scala code during the build |
 | `modules/server/` | HTTP API on top of `core` |
 
 Code lives in the package `io.github.birdofartemis.vat`.
+
+## Usage
+
+`PT` is an example here, because no country is supported yet.
+
+```scala
+import io.github.birdofartemis.vat.core.*
+
+VatNumbers.validate("PT 123 456 789")                 // country from the prefix
+VatNumbers.validate(CountryCode("PT"), "123456789")   // country given
+
+VatNumbers.generate(CountryCode("PT"))                          // random
+VatNumbers.generate(CountryCode("PT"), HolderType.Company)      // for a company
+VatNumbers.generate(CountryCode("PT"), HolderType.Company, 42)  // repeatable
+```
+
+`validate` returns either the reason why the number is wrong, or a `VatNumber`
+with the type of holder and how much the check proves:
+
+- `Checksum`: the format and the check digit are right.
+- `Format`: only the format is right, because the country publishes no check
+  digit calculation.
+
+A valid number follows the country's rules, but it may not have been issued to
+anyone.
+
+**Generated numbers are for tests.** They are random, so one could match the
+number of a real person or company.
 
 ## Build and test
 

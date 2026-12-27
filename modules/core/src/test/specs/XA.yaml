@@ -1,0 +1,12 @@
+# Made-up country: letters, no check digit and no holder types.
+# XA is reserved by ISO 3166 for private use, so it is never a real country.
+country: XA
+name: Test "format only" número
+format:
+  - literal: U
+  - digits: 3
+  - letters: 2
+sources:
+  - title: Made up for tests
+    url: https://example.com/xa
+    read: 2026-12-27
